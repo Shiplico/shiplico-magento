@@ -63,3 +63,26 @@ class AddPickupPoint implements ObserverInterface
 ```
 
 `pickupPoint` has six digits. `pickupNetwork` is `colissimo` or `mondial_relay`. The observer can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
+
+## Development
+
+```bash
+composer install
+vendor/bin/phpunit
+vendor/bin/phpstan analyse --memory-limit=1G
+vendor/bin/phpcs
+```
+
+Composer downloads Magento from [the mirror of Mage-OS](https://mirror.mage-os.org/), which needs no account.
+
+### Release
+
+The commits follow [Conventional Commits](https://www.conventionalcommits.org/). To publish a version, merge `main` into `stable`:
+
+```bash
+git switch stable
+git merge main
+git push
+```
+
+GitHub runs the tests, then chooses the number from the commits: `fix` changes `0.0.1`, `feat` changes `0.1.0`, and `feat!` changes `1.0.0`. It writes the changelog and creates the release.
