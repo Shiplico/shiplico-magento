@@ -28,7 +28,8 @@ class OrderShipper
         private readonly OrderRepositoryInterface $orders,
         private readonly OrderDescriber $describer,
         private readonly ShipOrderInterface $shipOrder,
-        private readonly ShipmentTrackCreationInterfaceFactory $tracks
+        private readonly ShipmentTrackCreationInterfaceFactory $tracks,
+        private readonly Settings $settings
     ) {
     }
 
@@ -58,6 +59,7 @@ class OrderShipper
 
         $this->shipOrder->execute(
             (int) $order->getEntityId(),
+            notify: $this->settings->mustNotifyBuyer($order->getStoreId()),
             tracks: [$track]
         );
     }

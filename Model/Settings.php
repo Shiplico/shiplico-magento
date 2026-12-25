@@ -17,6 +17,7 @@ use Magento\Store\Model\ScopeInterface;
 class Settings
 {
     private const API_KEY = 'shiplico/connection/api_key';
+    private const NOTIFY_BUYER = 'shiplico/connection/notify_buyer';
     private const WEBHOOK_ID = 'shiplico/webhook/id';
     private const WEBHOOK_SECRET = 'shiplico/webhook/secret';
 
@@ -31,6 +32,11 @@ class Settings
     public function getApiKey(string $scope = ScopeInterface::SCOPE_STORE, int|string|null $scopeId = null): string
     {
         return trim($this->encryptor->decrypt((string) $this->config->getValue(self::API_KEY, $scope, $scopeId)));
+    }
+
+    public function mustNotifyBuyer(int|string|null $storeId): bool
+    {
+        return $this->config->isSetFlag(self::NOTIFY_BUYER, ScopeInterface::SCOPE_STORE, $storeId);
     }
 
     public function getWebhookId(string $scope, int|string|null $scopeId): string
