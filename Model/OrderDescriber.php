@@ -6,6 +6,8 @@ namespace Shiplico\Connector\Model;
 
 use Magento\Directory\Helper\Data as DirectoryHelper;
 use Magento\Framework\App\Config\ScopeConfigInterface;
+use Magento\Framework\DataObject;
+use Magento\Framework\Event\ManagerInterface;
 use Magento\Sales\Model\Order;
 use Magento\Store\Model\ScopeInterface;
 
@@ -15,7 +17,8 @@ use Magento\Store\Model\ScopeInterface;
 class OrderDescriber
 {
     public function __construct(
-        private readonly ScopeConfigInterface $config
+        private readonly ScopeConfigInterface $config,
+        private readonly ManagerInterface $events
     ) {
     }
 
@@ -39,14 +42,18 @@ class OrderDescriber
             $order->getStoreId()
         );
 
-        return array_filter([
+        $data = new DataObject(array_filter([
             'reference' => (string) $order->getIncrementId(),
             'deliveryMode' => mb_substr((string) $order->getShippingDescription(), 0, 120),
             'weight' => $weight,
             'weightUnit' => $weight === null ? null : ($unit === 'kgs' ? 'kg' : 'lb'),
             'placedAt' => str_replace(' ', 'T', (string) $order->getCreatedAt()) . '+00:00',
             'recipient' => $this->describeRecipient($order),
-        ], static fn (mixed $value): bool => $value !== null);
+        ], static fn (mixed $value): bool => $value !== null));
+        // Another module can change the order here, for example to add a pickup point.
+        $this->events->dispatch('shiplico_order_described', ['order' => $order, 'data' => $data]);
+
+        return $data->getData();
     }
 
     /**
