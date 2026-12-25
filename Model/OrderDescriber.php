@@ -28,6 +28,33 @@ class OrderDescriber
             'reference' => (string) $order->getIncrementId(),
             'deliveryMode' => mb_substr((string) $order->getShippingDescription(), 0, 120),
             'placedAt' => str_replace(' ', 'T', (string) $order->getCreatedAt()) . '+00:00',
+            'recipient' => $this->describeRecipient($order),
         ], static fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function describeRecipient(Order $order): array
+    {
+        $address = $order->getShippingAddress();
+        if (!$address) {
+            return [];
+        }
+
+        $street = $address->getStreet();
+        $country = $address->getCountryId();
+
+        return array_filter([
+            'name' => trim($address->getFirstname() . ' ' . $address->getLastname()),
+            'company' => $address->getCompany(),
+            'line1' => array_shift($street),
+            'line2' => implode(' ', array_filter($street)),
+            'postalCode' => $address->getPostcode(),
+            'city' => $address->getCity(),
+            'country' => $country,
+            'phone' => $address->getTelephone(),
+            'email' => $order->getCustomerEmail(),
+        ], static fn (?string $value): bool => $value !== null && trim($value) !== '');
     }
 }
