@@ -1,0 +1,13 @@
+"Connection","Connexion"
+"API key","Clé API"
+"In Shiplico, open ""API keys"" and create a key for this shop only.","Dans Shiplico, ouvrez « Clés API » et créez une clé pour cette boutique uniquement."
+"Send the shipment email to the buyer","Envoyer l’e-mail d’expédition à l’acheteur"
+"The order did not reach Shiplico. %1","La commande n’est pas arrivée dans Shiplico. %1"
+"Shiplico needs a correction before the shipment:
+%1","Shiplico attend une correction avant l’expédition :
+%1"
+"The connection to Shiplico does not work. %1","La connexion à Shiplico ne fonctionne pas. %1"
+"The orders go to Shiplico, but the tracking numbers do not come back: the address of the shop must start with https://.","Les commandes partent vers Shiplico, mais les numéros de suivi ne reviennent pas : l’adresse de la boutique doit commencer par https://."
+"The shop is connected to Shiplico.","La boutique est connectée à Shiplico."
+"The API key is missing, unknown or revoked.","La clé API est absente, inconnue ou révoquée."
+"The plan of the shop does not include the API.","L’abonnement de la boutique ne comprend pas l’API."
