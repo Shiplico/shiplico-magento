@@ -50,4 +50,13 @@ class Queue extends AbstractDb
             ['order_id = ?' => $orderId, 'send_at = ?' => $sendAt]
         );
     }
+
+    public function delay(int $orderId, int $attempts, int $seconds): void
+    {
+        $this->getConnection()->update(
+            $this->getMainTable(),
+            ['attempts' => $attempts, 'send_at' => gmdate('Y-m-d H:i:s', time() + $seconds)],
+            ['order_id = ?' => $orderId]
+        );
+    }
 }

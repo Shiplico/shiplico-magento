@@ -13,12 +13,16 @@ use Shiplico\Connector\Model\ResourceModel\Queue;
 use Shiplico\Exception\ApiConnectionException;
 use Shiplico\Exception\ApiErrorException;
 use Shiplico\Exception\ConflictException;
+use Shiplico\Exception\RateLimitException;
 
 /**
  * Sends one order of the queue.
  */
 class OrderSender
 {
+    /** The number of seconds before each new attempt. */
+    private const DELAYS = [60, 300, 1800, 7200, 21600];
+
     public function __construct(
         private readonly OrderRepositoryInterface $orders,
         private readonly OrderStatusHistoryRepositoryInterface $comments,
@@ -52,10 +56,23 @@ class OrderSender
 
             return;
         } catch (ApiConnectionException | ApiErrorException $exception) {
+            if ($this->mustTryAgain($exception) && isset(self::DELAYS[$row['attempts']])) {
+                $delay = self::DELAYS[$row['attempts']];
+                $this->queue->delay($orderId, $row['attempts'] + 1, max($delay, $exception->retryAfter ?? 0));
+
+                return;
+            }
             $this->comment($order, __('The order did not reach Shiplico. %1', $exception->getMessage()));
         }
 
         $this->queue->finish($orderId, $row['send_at']);
+    }
+
+    private function mustTryAgain(ApiConnectionException|ApiErrorException $exception): bool
+    {
+        return !$exception instanceof ApiErrorException
+            || $exception instanceof RateLimitException
+            || $exception->status >= 500;
     }
 
     /**
