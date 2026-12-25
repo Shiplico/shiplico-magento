@@ -8,6 +8,7 @@ use Magento\Sales\Api\OrderRepositoryInterface;
 use Magento\Sales\Model\Order;
 use Magento\Store\Model\ScopeInterface;
 use Shiplico\Connector\Model\ResourceModel\Queue;
+use Shiplico\Exception\ConflictException;
 
 /**
  * Sends one order of the queue.
@@ -38,7 +39,14 @@ class OrderSender
             return;
         }
 
-        $this->clients->create($key)->orders->send((string) $orderId, $this->describer->describe($order));
+        try {
+            $this->clients->create($key)->orders->send((string) $orderId, $this->describer->describe($order));
+        } catch (ConflictException) {
+            // The order is in a batch or has a label in Shiplico, so the change comes too late.
+            $this->queue->finish($orderId, $row['send_at']);
+
+            return;
+        }
 
         $this->queue->finish($orderId, $row['send_at']);
     }
