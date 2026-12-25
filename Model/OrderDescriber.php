@@ -4,13 +4,21 @@ declare(strict_types=1);
 
 namespace Shiplico\Connector\Model;
 
+use Magento\Directory\Helper\Data as DirectoryHelper;
+use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Sales\Model\Order;
+use Magento\Store\Model\ScopeInterface;
 
 /**
  * Describes an order of Magento in the format of the API of Shiplico.
  */
 class OrderDescriber
 {
+    public function __construct(
+        private readonly ScopeConfigInterface $config
+    ) {
+    }
+
     /**
      * Tells whether the order is paid and waits for its parcel.
      */
@@ -24,12 +32,42 @@ class OrderDescriber
      */
     public function describe(Order $order): array
     {
+        $weight = $this->weigh($order);
+        $unit = $this->config->getValue(
+            DirectoryHelper::XML_PATH_WEIGHT_UNIT,
+            ScopeInterface::SCOPE_STORE,
+            $order->getStoreId()
+        );
+
         return array_filter([
             'reference' => (string) $order->getIncrementId(),
             'deliveryMode' => mb_substr((string) $order->getShippingDescription(), 0, 120),
+            'weight' => $weight,
+            'weightUnit' => $weight === null ? null : ($unit === 'kgs' ? 'kg' : 'lb'),
             'placedAt' => str_replace(' ', 'T', (string) $order->getCreatedAt()) . '+00:00',
             'recipient' => $this->describeRecipient($order),
         ], static fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * Adds the weights of the products. One unknown weight makes the total unknown, never too low.
+     */
+    private function weigh(Order $order): ?string
+    {
+        $total = 0.0;
+        foreach ($order->getAllItems() as $item) {
+            // A dummy item only groups or details another item, such as the choice of a configurable product.
+            if ($item->getIsVirtual() || $item->isDummy(true)) {
+                continue;
+            }
+            $weight = (float) $item->getWeight();
+            if ($weight <= 0) {
+                return null;
+            }
+            $total += $weight * (float) $item->getQtyOrdered();
+        }
+
+        return $total > 0 ? rtrim(rtrim(number_format($total, 6, '.', ''), '0'), '.') : null;
     }
 
     /**
