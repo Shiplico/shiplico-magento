@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Shiplico\Connector\Model;
 
+use Magento\Framework\Phrase;
 use Magento\Sales\Api\OrderRepositoryInterface;
+use Magento\Sales\Api\OrderStatusHistoryRepositoryInterface;
 use Magento\Sales\Model\Order;
 use Magento\Store\Model\ScopeInterface;
 use Shiplico\Connector\Model\ResourceModel\Queue;
+use Shiplico\Exception\ApiConnectionException;
+use Shiplico\Exception\ApiErrorException;
 use Shiplico\Exception\ConflictException;
 
 /**
@@ -17,6 +21,7 @@ class OrderSender
 {
     public function __construct(
         private readonly OrderRepositoryInterface $orders,
+        private readonly OrderStatusHistoryRepositoryInterface $comments,
         private readonly OrderDescriber $describer,
         private readonly Settings $settings,
         private readonly ClientFactory $clients,
@@ -46,8 +51,18 @@ class OrderSender
             $this->queue->finish($orderId, $row['send_at']);
 
             return;
+        } catch (ApiConnectionException | ApiErrorException $exception) {
+            $this->comment($order, __('The order did not reach Shiplico. %1', $exception->getMessage()));
         }
 
         $this->queue->finish($orderId, $row['send_at']);
+    }
+
+    /**
+     * Saves the comment alone, because saving the order puts it in the queue again.
+     */
+    private function comment(Order $order, Phrase $text): void
+    {
+        $this->comments->save($order->addCommentToStatusHistory($text->render()));
     }
 }
