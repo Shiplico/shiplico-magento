@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="shiplico_order" resource="sales" engine="innodb" comment="Orders to send to Shiplico">
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" identity="false" comment="Order"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" identity="false" default="0" comment="Failed attempts"/>
+        <column xsi:type="datetime" name="send_at" nullable="true" comment="Date of the next attempt, empty when nothing is left to send"/>
+        <column xsi:type="varchar" name="problems" length="255" nullable="false" default="" comment="Problems that the merchant already knows"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="order_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SHIPLICO_ORDER_ORDER_ID_SALES_ORDER_ENTITY_ID" table="shiplico_order" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="SHIPLICO_ORDER_SEND_AT" indexType="btree">
+            <column name="send_at"/>
+        </index>
+    </table>
+</schema>
