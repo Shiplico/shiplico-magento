@@ -11,3 +11,15 @@ This module sends the paid orders of Magento Open Source and Adobe Commerce to [
 - The [cron](https://experienceleague.adobe.com/en/docs/commerce-operations/configuration-guide/cli/configure-cron-jobs) of Magento
 - A shop in `https://`, to receive the tracking numbers
 - A Shiplico plan that includes the API: Pro, Business or Scale
+
+## Installation
+
+```bash
+composer config repositories.shiplico-php vcs https://github.com/Shiplico/shiplico-php
+composer config repositories.shiplico-magento vcs https://github.com/Shiplico/shiplico-magento
+composer require shiplico/shiplico-magento
+bin/magento module:enable Shiplico_Connector
+bin/magento setup:upgrade
+```
+
+In production mode, also run `bin/magento setup:di:compile`.
