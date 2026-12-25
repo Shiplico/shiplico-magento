@@ -14,6 +14,7 @@ use Shiplico\Exception\ApiConnectionException;
 use Shiplico\Exception\ApiErrorException;
 use Shiplico\Exception\ConflictException;
 use Shiplico\Exception\RateLimitException;
+use Shiplico\Problem;
 
 /**
  * Sends one order of the queue.
@@ -49,7 +50,8 @@ class OrderSender
         }
 
         try {
-            $this->clients->create($key)->orders->send((string) $orderId, $this->describer->describe($order));
+            $answer = $this->clients->create($key)->orders->send((string) $orderId, $this->describer->describe($order));
+            $this->tellProblems($order, $answer->problems, $row['problems']);
         } catch (ConflictException) {
             // The order is in a batch or has a label in Shiplico, so the change comes too late.
             $this->queue->finish($orderId, $row['send_at']);
@@ -73,6 +75,29 @@ class OrderSender
         return !$exception instanceof ApiErrorException
             || $exception instanceof RateLimitException
             || $exception->status >= 500;
+    }
+
+    /**
+     * Writes what stops the order in a comment, once for each list of problems.
+     *
+     * @param list<Problem> $problems
+     */
+    private function tellProblems(Order $order, array $problems, string $known): void
+    {
+        $blocking = array_filter($problems, static fn (Problem $problem): bool => $problem->blocking);
+        $codes = implode(',', array_map(static fn (Problem $problem): string => $problem->code, $blocking));
+        if ($codes === $known) {
+            return;
+        }
+
+        $this->queue->saveProblems((int) $order->getEntityId(), $codes);
+        if ($blocking) {
+            $lines = array_map(
+                static fn (Problem $problem): string => sprintf('- %s: %s', $problem->field, $problem->action),
+                $blocking
+            );
+            $this->comment($order, __("Shiplico needs a correction before the shipment:\n%1", implode("\n", $lines)));
+        }
     }
 
     /**

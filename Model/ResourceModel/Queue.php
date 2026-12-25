@@ -59,4 +59,9 @@ class Queue extends AbstractDb
             ['order_id = ?' => $orderId]
         );
     }
+
+    public function saveProblems(int $orderId, string $problems): void
+    {
+        $this->getConnection()->update($this->getMainTable(), ['problems' => $problems], ['order_id = ?' => $orderId]);
+    }
 }
