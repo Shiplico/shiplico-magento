@@ -52,6 +52,7 @@ class OrderDescriber
             'line2' => implode(' ', array_filter($street)),
             'postalCode' => $address->getPostcode(),
             'city' => $address->getCity(),
+            'state' => in_array($country, ['US', 'CA'], true) ? $address->getRegionCode() : null,
             'country' => $country,
             'phone' => $address->getTelephone(),
             'email' => $order->getCustomerEmail(),
