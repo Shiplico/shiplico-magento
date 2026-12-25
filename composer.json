@@ -19,7 +19,9 @@
         "shiplico/shiplico-php": "^0.1"
     },
     "require-dev": {
+        "bitexpert/phpstan-magento": "^0.43",
         "magento/magento-coding-standard": "*",
+        "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^10.5 || ^12.0"
     },
     "repositories": [
