@@ -15,7 +15,7 @@ This module sends the paid orders of Magento Open Source and Adobe Commerce to [
 ## Installation
 
 ```bash
-composer config repositories.shiplico-php vcs https://github.com/Shiplico/shiplico-php
+composer config repositories.shiplico-sdk-php vcs https://github.com/Shiplico/shiplico-sdk-php
 composer config repositories.shiplico-magento vcs https://github.com/Shiplico/shiplico-magento
 composer require shiplico/shiplico-magento
 bin/magento module:enable Shiplico_Connector
