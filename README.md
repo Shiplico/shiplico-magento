@@ -31,3 +31,12 @@ In production mode, also run `bin/magento setup:di:compile`.
 3. In Magento, open **Stores > Configuration > Sales > Shiplico**, paste the key, then save.
 
 The module checks the key. It then asks Shiplico to send the tracking numbers to the shop. If a website or a store view has its own shop in Shiplico, choose it at the top of the page and give its key.
+
+## How it works
+
+1. The invoice of an order gives it the state **Processing**. The module puts the order in its queue, so the checkout never waits for Shiplico.
+2. The cron sends the order in the next minute. If Shiplico does not answer, the module tries again five times in about eight hours.
+3. If Shiplico needs a correction, such as a phone number, the module writes it in a comment of the order. You correct the address in the order, and the module sends the order again.
+4. You create the label in Shiplico. The module creates the shipment with the tracking number. Magento sends the shipment email to the buyer, unless you turned this email off in the configuration.
+
+A virtual product is not sent. If a product has no weight, the order goes without a weight: the module never invents a weight. The number of a specimen label never arrives in the shop. If an order leaves in several parcels, only the first number goes to Magento.
