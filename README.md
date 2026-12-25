@@ -23,3 +23,11 @@ bin/magento setup:upgrade
 ```
 
 In production mode, also run `bin/magento setup:di:compile`.
+
+## Configuration
+
+1. In Shiplico, click **Add a shop** and choose the source **CSV file**. This source receives the orders of the module.
+2. Open **API keys** and create a key.
+3. In Magento, open **Stores > Configuration > Sales > Shiplico**, paste the key, then save.
+
+The module checks the key. It then asks Shiplico to send the tracking numbers to the shop. If a website or a store view has its own shop in Shiplico, choose it at the top of the page and give its key.
