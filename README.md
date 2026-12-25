@@ -40,3 +40,26 @@ The module checks the key. It then asks Shiplico to send the tracking numbers to
 4. You create the label in Shiplico. The module creates the shipment with the tracking number. Magento sends the shipment email to the buyer, unless you turned this email off in the configuration.
 
 A virtual product is not sent. If a product has no weight, the order goes without a weight: the module never invents a weight. The number of a specimen label never arrives in the shop. If an order leaves in several parcels, only the first number goes to Magento.
+
+## Pickup points
+
+Magento has no field for a pickup point. If another module of your shop saves one, add it with an observer of the event `shiplico_order_described`:
+
+```php
+use Magento\Framework\Event\Observer;
+use Magento\Framework\Event\ObserverInterface;
+
+class AddPickupPoint implements ObserverInterface
+{
+    public function execute(Observer $observer): void
+    {
+        $order = $observer->getData('order');
+        $observer->getData('data')->addData([
+            'pickupPoint' => $order->getData('pickup_point'),
+            'pickupNetwork' => 'mondial_relay',
+        ]);
+    }
+}
+```
+
+`pickupPoint` has six digits. `pickupNetwork` is `colissimo` or `mondial_relay`. The observer can change every field of the order. The page "API" of the Shiplico documentation lists the fields.
