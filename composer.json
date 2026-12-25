@@ -18,6 +18,9 @@
         "psr/log": "^2.0 || ^3.0",
         "shiplico/shiplico-php": "^0.1"
     },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5 || ^12.0"
+    },
     "repositories": [
         {
             "type": "vcs",
@@ -37,6 +40,10 @@
         ]
     },
     "config": {
+        "allow-plugins": {
+            "magento/*": false,
+            "php-http/discovery": false
+        },
         "sort-packages": true
     }
 }
