@@ -4,6 +4,7 @@
         <arguments>
             <argument name="sensitive" xsi:type="array">
                 <item name="shiplico/connection/api_key" xsi:type="string">1</item>
+                <item name="shiplico/webhook/secret" xsi:type="string">1</item>
             </argument>
         </arguments>
     </type>
