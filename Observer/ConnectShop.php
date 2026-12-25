@@ -8,10 +8,13 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Event\Observer;
 use Magento\Framework\Event\ObserverInterface;
 use Magento\Framework\Message\ManagerInterface;
+use Magento\Framework\Phrase;
 use Magento\Store\Model\ScopeInterface;
 use Shiplico\Connector\Model\ClientFactory;
 use Shiplico\Connector\Model\Settings;
+use Shiplico\Exception\AuthenticationException;
 use Shiplico\Exception\ExceptionInterface;
+use Shiplico\Exception\PermissionException;
 use Shiplico\ShiplicoClient;
 
 /**
@@ -45,7 +48,7 @@ class ConnectShop implements ObserverInterface
             $this->connect($this->clients->create($key));
         } catch (ExceptionInterface $exception) {
             $this->messages->addErrorMessage(
-                (string) __('The connection to Shiplico does not work. %1', $exception->getMessage())
+                (string) __('The connection to Shiplico does not work. %1', $this->explain($exception))
             );
         }
     }
@@ -54,5 +57,14 @@ class ConnectShop implements ObserverInterface
     {
         $shiplico->webhookEndpoints->list();
         $this->messages->addSuccessMessage((string) __('The shop is connected to Shiplico.'));
+    }
+
+    private function explain(ExceptionInterface $exception): Phrase|string
+    {
+        return match (true) {
+            $exception instanceof AuthenticationException => __('The API key is missing, unknown or revoked.'),
+            $exception instanceof PermissionException => __('The plan of the shop does not include the API.'),
+            default => $exception->getMessage(),
+        };
     }
 }
