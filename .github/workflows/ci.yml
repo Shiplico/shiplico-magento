@@ -23,6 +23,11 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: bcmath, ftp, gd, intl, pdo_mysql, soap, sockets, xsl, zip
           coverage: none
+      # A push on stable tests with the published SDK, like a shop does.
+      - if: github.ref != 'refs/heads/stable'
+        run: |
+          composer config repositories.sdk git https://github.com/Shiplico/shiplico-sdk-php
+          composer require --no-update shiplico/shiplico-sdk-php:dev-main
       - run: composer update --no-interaction --no-progress
       - run: vendor/bin/phpunit
       - run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
