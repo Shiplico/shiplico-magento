@@ -18,4 +18,16 @@ class OrderDescriber
     {
         return $order->getState() === Order::STATE_PROCESSING && $order->canShip();
     }
+
+    /**
+     * @return array{reference: string, ...}
+     */
+    public function describe(Order $order): array
+    {
+        return array_filter([
+            'reference' => (string) $order->getIncrementId(),
+            'deliveryMode' => mb_substr((string) $order->getShippingDescription(), 0, 120),
+            'placedAt' => str_replace(' ', 'T', (string) $order->getCreatedAt()) . '+00:00',
+        ], static fn (mixed $value): bool => $value !== null);
+    }
 }
