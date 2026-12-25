@@ -14,6 +14,7 @@ use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Controller\Result\RawFactory;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\ScopeInterface;
+use Shiplico\Connector\Model\OrderShipper;
 use Shiplico\Connector\Model\Settings;
 use Shiplico\Exception\SignatureVerificationException;
 use Shiplico\Webhook;
@@ -26,7 +27,8 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
     public function __construct(
         private readonly HttpRequest $request,
         private readonly RawFactory $results,
-        private readonly Settings $settings
+        private readonly Settings $settings,
+        private readonly OrderShipper $shipper
     ) {
     }
 
@@ -35,13 +37,23 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
         $result = $this->results->create();
 
         try {
-            Webhook::constructEvent(
+            $event = Webhook::constructEvent(
                 (string) $this->request->getContent(),
                 $this->request->getHeaders()->toArray(),
                 $this->getSecret()
             );
         } catch (SignatureVerificationException | NoSuchEntityException) {
             return $result->setHttpResponseCode(401);
+        }
+
+        $parcel = $event->data;
+        // The number of a specimen does not exist at the carrier.
+        if ($event->type === 'label.created'
+            && !$parcel['simulated']
+            && !$parcel['isReturn']
+            && $parcel['trackingNumber'] !== null
+        ) {
+            $this->shipper->ship($parcel);
         }
 
         return $result->setHttpResponseCode(204);
