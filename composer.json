@@ -26,10 +26,6 @@
     },
     "repositories": [
         {
-            "type": "vcs",
-            "url": "https://github.com/Shiplico/shiplico-sdk-php"
-        },
-        {
             "type": "composer",
             "url": "https://mirror.mage-os.org/"
         }
