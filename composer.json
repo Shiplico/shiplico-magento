@@ -16,7 +16,7 @@
         "php-http/discovery": "^1.17",
         "psr/http-client": "^1.0",
         "psr/log": "^2.0 || ^3.0",
-        "shiplico/shiplico-php": "^0.1"
+        "shiplico/shiplico-sdk-php": "^0.1"
     },
     "require-dev": {
         "bitexpert/phpstan-magento": "^0.43",
@@ -27,7 +27,7 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/Shiplico/shiplico-php"
+            "url": "https://github.com/Shiplico/shiplico-sdk-php"
         },
         {
             "type": "composer",
