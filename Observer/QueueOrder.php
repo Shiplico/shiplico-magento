@@ -11,7 +11,7 @@ use Shiplico\Connector\Model\OrderDescriber;
 use Shiplico\Connector\Model\ResourceModel\Queue;
 
 /**
- * Puts an order in the queue when it is paid, so the checkout never waits for Shiplico.
+ * Puts an order in the queue when it is paid or corrected, so the checkout never waits for Shiplico.
  */
 class QueueOrder implements ObserverInterface
 {
@@ -23,12 +23,13 @@ class QueueOrder implements ObserverInterface
 
     public function execute(Observer $observer): void
     {
-        /** @var Order $order */
         $order = $observer->getEvent()->getData('order');
-        if (!$this->describer->isWaiting($order)) {
+        if ($order instanceof Order && !$this->describer->isWaiting($order)) {
             return;
         }
 
-        $this->queue->add((int) $order->getEntityId());
+        // The correction of an address only gives the identifier of the order.
+        $orderId = $order instanceof Order ? $order->getEntityId() : $observer->getEvent()->getData('order_id');
+        $this->queue->add((int) $orderId);
     }
 }

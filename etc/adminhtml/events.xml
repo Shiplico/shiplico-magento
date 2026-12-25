@@ -3,4 +3,7 @@
     <event name="admin_system_config_changed_section_shiplico">
         <observer name="shiplico_connect_shop" instance="Shiplico\Connector\Observer\ConnectShop"/>
     </event>
+    <event name="admin_sales_order_address_update">
+        <observer name="shiplico_send_corrected_order" instance="Shiplico\Connector\Observer\QueueOrder"/>
+    </event>
 </config>
