@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+use Shiplico\Connector\ViewModel\PickupPoint;
+
+/**
+ * @var Template $block
+ * @var Escaper $escaper
+ * @var PickupPoint $pickupPoint
+ */
+$pickupPoint = $block->getData('pickup_point');
+$url = $pickupPoint->getUrl();
+?>
+<?php if ($url !== null): ?>
+    <div hidden
+        data-shiplico-pickup-point="<?= $escaper->escapeHtmlAttr($url) ?>"
+        data-texts="<?= $escaper->escapeHtmlAttr($pickupPoint->getTexts()) ?>"
+        data-tiles="<?= $escaper->escapeHtmlAttr($pickupPoint->getTiles()) ?>"
+        data-attribution="<?= $escaper->escapeHtmlAttr($pickupPoint->getAttribution()) ?>"
+    ></div>
+    <script type="text/x-magento-init">
+        {"*": {"Shiplico_Connector/js/pickup-map": {}}}
+    </script>
+<?php endif; ?>

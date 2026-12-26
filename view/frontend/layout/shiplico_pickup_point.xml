@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head>
+        <css src="Shiplico_Connector::leaflet/leaflet.css"/>
+        <css src="Shiplico_Connector::css/pickup-point.css"/>
+    </head>
+    <body>
+        <referenceContainer name="content">
+            <block name="shiplico.pickup.point" template="Shiplico_Connector::pickup_point.phtml" cacheable="false" before="-">
+                <arguments>
+                    <argument name="pickup_point" xsi:type="object">Shiplico\Connector\ViewModel\PickupPoint</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

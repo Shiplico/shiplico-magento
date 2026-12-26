@@ -8,3 +8,4 @@ parameters:
         - Cron
         - Model
         - Observer
+        - ViewModel
