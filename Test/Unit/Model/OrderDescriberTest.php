@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Shiplico\Connector\Test\Unit\Model;
 
+use Magento\Catalog\Model\Product;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Event\ManagerInterface;
 use Magento\Sales\Model\Order;
@@ -34,6 +35,14 @@ class OrderDescriberTest extends TestCase
                 'phone' => '+15125550100',
                 'email' => 'alix@example.com',
             ],
+            'articles' => [
+                ['name' => 'Soap', 'quantity' => 2, 'unitPrice' => 650]
+                    + ['reference' => 'SOAP', 'weight' => 363, 'origin' => 'FR'],
+                ['name' => 'Soap', 'quantity' => 2, 'unitPrice' => 650]
+                    + ['reference' => 'SOAP', 'weight' => 113, 'origin' => 'FR'],
+            ],
+            'currency' => 'EUR',
+            'shippingPrice' => 1290,
         ], $this->describe([$this->item(0.8), $this->item(0.25)]));
     }
 
@@ -116,6 +125,9 @@ class OrderDescriberTest extends TestCase
         $order->method('getCustomerEmail')->willReturn('alix@example.com');
         $order->method('getShippingAddress')->willReturn($address);
         $order->method('getAllItems')->willReturn($items);
+        $order->method('getOrderCurrencyCode')->willReturn('EUR');
+        $order->method('getShippingAmount')->willReturn(15.0);
+        $order->method('getShippingDiscountAmount')->willReturn(2.1);
 
         return $this->describer($unit, $events)->describe($order);
     }
@@ -130,7 +142,16 @@ class OrderDescriberTest extends TestCase
 
     private function item(float $weight, bool $virtual = false, bool $dummy = false): Item
     {
+        $product = $this->createStub(Product::class);
+        $product->method('getData')->willReturn('FR');
+
         $item = $this->createStub(Item::class);
+        $item->method('getName')->willReturn('Soap');
+        $item->method('getSku')->willReturn('SOAP');
+        $item->method('getProduct')->willReturn($product);
+        $item->method('getRowTotal')->willReturn(15.0);
+        $item->method('getDiscountAmount')->willReturn(2.4);
+        $item->method('getDiscountTaxCompensationAmount')->willReturn(0.4);
         $item->method('getWeight')->willReturn($weight);
         $item->method('getQtyOrdered')->willReturn(2.0);
         $item->method('getIsVirtual')->willReturn($virtual);
