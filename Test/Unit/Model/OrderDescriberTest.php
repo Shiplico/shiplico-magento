@@ -13,9 +13,13 @@ use Magento\Sales\Model\Order\Item;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shiplico\Connector\Model\OrderDescriber;
+use Shiplico\Connector\Model\ResourceModel\PickupChoice;
 
 class OrderDescriberTest extends TestCase
 {
+    /** @var array{point: string, network: string, label: string}|null */
+    private ?array $choice = null;
+
     public function testDescribesTheOrder(): void
     {
         self::assertSame([
@@ -67,6 +71,14 @@ class OrderDescriberTest extends TestCase
     public function testIgnoresTheVirtualProducts(): void
     {
         self::assertSame('1.6', $this->describe([$this->item(0.8), $this->item(0, virtual: true)])['weight']);
+    }
+
+    public function testAddsThePointOfTheBuyer(): void
+    {
+        $this->choice = ['point' => '066974', 'network' => 'mondial_relay', 'label' => 'Corner Shop'];
+        $data = $this->describe([$this->item(1)]);
+
+        self::assertSame(['066974', 'mondial_relay'], [$data['pickupPoint'], $data['pickupNetwork']]);
     }
 
     public function testAnotherModuleCanAddAPickupPoint(): void
@@ -137,7 +149,10 @@ class OrderDescriberTest extends TestCase
         $config = $this->createStub(ScopeConfigInterface::class);
         $config->method('getValue')->willReturn($unit);
 
-        return new OrderDescriber($config, $events ?? $this->createStub(ManagerInterface::class));
+        $choices = $this->createStub(PickupChoice::class);
+        $choices->method('find')->willReturn($this->choice);
+
+        return new OrderDescriber($config, $events ?? $this->createStub(ManagerInterface::class), $choices);
     }
 
     private function item(float $weight, bool $virtual = false, bool $dummy = false): Item

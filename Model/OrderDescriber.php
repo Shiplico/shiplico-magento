@@ -10,6 +10,7 @@ use Magento\Framework\DataObject;
 use Magento\Framework\Event\ManagerInterface;
 use Magento\Sales\Model\Order;
 use Magento\Store\Model\ScopeInterface;
+use Shiplico\Connector\Model\ResourceModel\PickupChoice;
 
 /**
  * Describes an order of Magento in the format of the API of Shiplico.
@@ -18,7 +19,8 @@ class OrderDescriber
 {
     public function __construct(
         private readonly ScopeConfigInterface $config,
-        private readonly ManagerInterface $events
+        private readonly ManagerInterface $events,
+        private readonly PickupChoice $choices
     ) {
     }
 
@@ -36,6 +38,7 @@ class OrderDescriber
     public function describe(Order $order): array
     {
         $weight = $this->weigh($order);
+        $choice = $this->choices->find((int) $order->getEntityId());
         $unit = $this->config->getValue(
             DirectoryHelper::XML_PATH_WEIGHT_UNIT,
             ScopeInterface::SCOPE_STORE,
@@ -54,8 +57,10 @@ class OrderDescriber
             'shippingPrice' => $this->cents(
                 (float) $order->getShippingAmount() - (float) $order->getShippingDiscountAmount()
             ),
+            'pickupPoint' => $choice['point'] ?? null,
+            'pickupNetwork' => $choice['network'] ?? null,
         ], static fn (mixed $value): bool => $value !== null));
-        // Another module can change the order here, for example to add a pickup point.
+        // Another module can change the order here, for example to add its own pickup point.
         $this->events->dispatch('shiplico_order_described', ['order' => $order, 'data' => $data]);
 
         return $data->getData();
