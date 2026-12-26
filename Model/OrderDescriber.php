@@ -49,11 +49,54 @@ class OrderDescriber
             'weightUnit' => $weight === null ? null : ($unit === 'kgs' ? 'kg' : 'lb'),
             'placedAt' => str_replace(' ', 'T', (string) $order->getCreatedAt()) . '+00:00',
             'recipient' => $this->describeRecipient($order),
+            'articles' => $this->describeArticles($order, $unit === 'kgs' ? 1000 : 453.59237),
+            'currency' => $order->getOrderCurrencyCode(),
+            'shippingPrice' => $this->cents(
+                (float) $order->getShippingAmount() - (float) $order->getShippingDiscountAmount()
+            ),
         ], static fn (mixed $value): bool => $value !== null));
         // Another module can change the order here, for example to add a pickup point.
         $this->events->dispatch('shiplico_order_described', ['order' => $order, 'data' => $data]);
 
         return $data->getData();
+    }
+
+    /**
+     * Describes the articles for the customs declaration, with their price after the discounts and without the taxes.
+     *
+     * @return list<array<string, int|string>>
+     */
+    private function describeArticles(Order $order, float $grams): array
+    {
+        $articles = [];
+        foreach ($order->getAllItems() as $item) {
+            $ordered = (float) $item->getQtyOrdered();
+            $quantity = (int) ceil($ordered - (float) $item->getQtyRefunded() - (float) $item->getQtyCanceled());
+            if ($item->getIsVirtual() || $item->isDummy(true) || $quantity <= 0) {
+                continue;
+            }
+            // The compensation is the tax that the discount already contains.
+            $total = (float) $item->getRowTotal()
+                - (float) $item->getDiscountAmount()
+                + (float) $item->getDiscountTaxCompensationAmount();
+            $origin = (string) $item->getProduct()?->getData('country_of_manufacture');
+            $weight = (float) $item->getWeight();
+            $articles[] = array_filter([
+                'name' => mb_substr((string) $item->getName(), 0, 255) ?: '?',
+                'quantity' => $quantity,
+                'unitPrice' => $this->cents($total / $ordered),
+                'reference' => mb_substr((string) $item->getSku(), 0, 190) ?: null,
+                'weight' => $weight > 0 ? max(1, (int) round($weight * $grams)) : null,
+                'origin' => $origin ?: null,
+            ], static fn (int|string|null $value): bool => $value !== null);
+        }
+
+        return $articles;
+    }
+
+    private function cents(float $amount): int
+    {
+        return max(0, (int) round($amount * 100));
     }
 
     /**
