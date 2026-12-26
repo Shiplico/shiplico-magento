@@ -3,6 +3,7 @@
     <arg name="extensions" value="php,xml"/>
     <file>.</file>
     <exclude-pattern>/vendor/*</exclude-pattern>
+    <exclude-pattern>/view/frontend/web/leaflet/*</exclude-pattern>
     <rule ref="Magento2">
         <!-- PHP declares the types already. -->
         <exclude name="Magento2.Annotation"/>
