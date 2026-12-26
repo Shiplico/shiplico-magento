@@ -15,16 +15,11 @@ use Magento\Sales\Model\Order;
  */
 class OrderShipper
 {
-    /** The carriers of Shiplico and their code in Magento, which gives a link to the tracking page. */
-    private const CARRIERS = [
-        'chronopost' => ['custom', 'Chronopost'],
-        'colissimo' => ['custom', 'Colissimo'],
-        'dhl_express' => ['dhl', 'DHL Express'],
-        'dpd' => ['custom', 'DPD'],
-        'fedex' => ['fedex', 'FedEx'],
-        'gls' => ['custom', 'GLS'],
-        'mondial_relay' => ['custom', 'Mondial Relay'],
-        'ups' => ['ups', 'UPS'],
+    /** The carriers that Magento knows: their code gives a link to the tracking page. */
+    private const CODES = [
+        'dhl_express' => 'dhl',
+        'fedex' => 'fedex',
+        'ups' => 'ups',
     ];
 
     public function __construct(
@@ -54,10 +49,9 @@ class OrderShipper
             return;
         }
 
-        [$code, $title] = self::CARRIERS[$parcel['carrier']] ?? ['custom', (string) $parcel['carrier']];
         $track = $this->tracks->create();
-        $track->setCarrierCode($code);
-        $track->setTitle($title);
+        $track->setCarrierCode(self::CODES[$parcel['carrier']] ?? 'custom');
+        $track->setTitle($parcel['carrierName']);
         $track->setTrackNumber($parcel['trackingNumber']);
 
         $this->shipOrder->execute(
