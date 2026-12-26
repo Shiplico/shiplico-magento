@@ -17,9 +17,12 @@ class OrderShipper
 {
     /** The carriers of Shiplico and their code in Magento, which gives a link to the tracking page. */
     private const CARRIERS = [
+        'chronopost' => ['custom', 'Chronopost'],
         'colissimo' => ['custom', 'Colissimo'],
         'dhl_express' => ['dhl', 'DHL Express'],
+        'dpd' => ['custom', 'DPD'],
         'fedex' => ['fedex', 'FedEx'],
+        'gls' => ['custom', 'GLS'],
         'mondial_relay' => ['custom', 'Mondial Relay'],
         'ups' => ['ups', 'UPS'],
     ];
