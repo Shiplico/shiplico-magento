@@ -78,6 +78,7 @@ class IndexTest extends TestCase
         $body = json_encode(['type' => $type, 'timestamp' => date(DATE_ATOM), 'data' => $changes + [
             'order' => ['id' => '7', 'reference' => '000000007'],
             'carrier' => 'ups',
+            'carrierName' => 'UPS',
             'trackingNumber' => '1Z999AA10123456784',
             'isReturn' => false,
             'simulated' => false,
