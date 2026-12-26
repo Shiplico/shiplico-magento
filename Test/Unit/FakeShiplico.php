@@ -19,6 +19,9 @@ class FakeShiplico implements ClientInterface
     /** @var list<array{method: string, path: string, body: mixed}> */
     public array $calls = [];
 
+    /** @var list<string> */
+    public array $queries = [];
+
     /** @var list<int> */
     public array $statuses = [];
 
@@ -33,6 +36,7 @@ class FakeShiplico implements ClientInterface
             'path' => $path,
             'body' => json_decode((string) $request->getBody(), true),
         ];
+        $this->queries[] = $request->getUri()->getQuery();
 
         $body = match (true) {
             str_starts_with($path, '/orders') => [
@@ -44,6 +48,16 @@ class FakeShiplico implements ClientInterface
                 'placedAt' => '2026-12-25T10:00:00+00:00',
                 'importedAt' => '2026-12-25T10:00:00+00:00',
             ],
+            str_starts_with($path, '/pickup-points') => ['totalItems' => 1, 'member' => [[
+                'id' => '066974',
+                'network' => 'mondial_relay',
+                'name' => 'Corner Shop',
+                'address' => '8 Test Street',
+                'postalCode' => '78701',
+                'city' => 'Austin',
+                'latitude' => 30.27,
+                'longitude' => -97.74,
+            ]]],
             $request->getMethod() === 'GET' => ['member' => [], 'totalItems' => 0],
             default => [
                 'id' => '0199f0c5-7d3e-7b1a-9c1d-2f4e6a8b0c1d',
