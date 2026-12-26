@@ -19,11 +19,11 @@ use Shiplico\Connector\Model\Settings;
 class OrderShipperTest extends TestCase
 {
     #[DataProvider('carriers')]
-    public function testShipsTheOrder(string $carrier, string $code, string $title): void
+    public function testShipsTheOrder(string $carrier, string $code): void
     {
         $track = $this->ship(true, $carrier);
 
-        self::assertSame([$code, $title, '1Z999AA10123456784'], [
+        self::assertSame([$code, 'The carrier', '1Z999AA10123456784'], [
             $track->getCarrierCode(),
             $track->getTitle(),
             $track->getTrackNumber(),
@@ -31,13 +31,12 @@ class OrderShipperTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function carriers(): iterable
     {
-        yield 'known by Magento' => ['ups', 'ups', 'UPS'];
-        yield 'unknown by Magento' => ['colissimo', 'custom', 'Colissimo'];
-        yield 'added later to Shiplico' => ['new_carrier', 'custom', 'new_carrier'];
+        yield 'known by Magento' => ['ups', 'ups'];
+        yield 'unknown by Magento' => ['colissimo', 'custom'];
     }
 
     public function testDoesNotShipTwice(): void
@@ -83,6 +82,7 @@ class OrderShipperTest extends TestCase
         (new OrderShipper($orders, $describer, $shipOrder, $tracks, $settings))->ship([
             'order' => ['id' => '7', 'reference' => $reference],
             'carrier' => $carrier,
+            'carrierName' => 'The carrier',
             'trackingNumber' => '1Z999AA10123456784',
         ]);
 
