@@ -13,4 +13,14 @@
             <column name="send_at"/>
         </index>
     </table>
+    <table name="shiplico_pickup_choice" resource="sales" engine="innodb" comment="Pickup points that the buyers chose">
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" identity="false" comment="Order"/>
+        <column xsi:type="varchar" name="point" length="20" nullable="false" comment="Number of the point"/>
+        <column xsi:type="varchar" name="network" length="20" nullable="false" comment="Network of the point"/>
+        <column xsi:type="text" name="label" nullable="false" comment="Name and address of the point"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="order_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SHIPLICO_PICKUP_CHOICE_ORDER_ID_SALES_ORDER_ENTITY_ID" table="shiplico_pickup_choice" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+    </table>
 </schema>
