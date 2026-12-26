@@ -39,6 +39,8 @@ The module checks the key. It then asks Shiplico to send the tracking numbers to
 
 A virtual product is not sent. If a product has no weight, the order goes without a weight: the module never invents a weight. The number of a specimen label never arrives in the shop. If an order leaves in several parcels, only the first number goes to Magento.
 
+For a parcel that needs a customs declaration, the module also sends the products and their prices without the taxes. It reads the **Country of Manufacture** of the product. You type the customs code once for each product in Shiplico.
+
 ## Pickup points
 
 Magento has no field for a pickup point. If another module of your shop saves one, add it with an observer of the event `shiplico_order_described`:
