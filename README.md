@@ -2,7 +2,10 @@
 
 [![CI](https://github.com/Shiplico/shiplico-magento/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-magento/actions/workflows/ci.yml)
 
-This module sends the paid orders of Magento Open Source and Adobe Commerce to [Shiplico](https://github.com/Shiplico) and creates the shipments with their tracking numbers.
+This module connects Magento Open Source and Adobe Commerce to [Shiplico](https://github.com/Shiplico). It covers the two parts of a delivery:
+
+- **At the checkout**: your buyers see the carriers of the shop, with the price for their address and the weight of their cart.
+- **After the payment**: Shiplico gets the order, checks the address and makes the label. The tracking number arrives in the order. The buyer can choose a pickup point on a map.
 
 ## Requirements
 
@@ -28,9 +31,21 @@ In production mode, also run `bin/magento setup:di:compile`.
 2. Open **API keys** and create a key.
 3. In Magento, open **Stores > Configuration > Sales > Shiplico**, paste the key, then save.
 
-The module checks the key. It then asks Shiplico to send the tracking numbers to the shop. If a website or a store view has its own shop in Shiplico, choose it at the top of the page and give its key.
+The module checks the key. It then asks Shiplico to send the tracking numbers and the changes of the delivery modes to the shop. If a website or a store view has its own shop in Shiplico, choose it at the top of the page and give its key.
 
-## How it works
+## Carriers at the checkout
+
+You write the delivery modes once, in Shiplico: a name, a carrier, a delay, and a price for each country and weight. Open **Delivery modes** in Shiplico to create them. They appear at the checkout of Magento after you save the key. Then turn off the methods that you do not need, such as **Flat Rate**, under **Stores > Configuration > Sales > Delivery Methods**.
+
+The price follows the country and the postal code of the buyer, the weight of the cart and the price of the products after the discounts. The checkout hides a mode that has no price for the country, that does not accept the weight, or that has another currency than the base currency of the store. A product without a weight counts as zero, so give a weight to every product. A cart price rule with a free shipping also works.
+
+The prices of Shiplico include the taxes. If your shop has a tax class for the shipping, choose **Including Tax** for **Shipping Prices** under **Stores > Configuration > Sales > Tax**.
+
+The module keeps a copy of the modes for one day. When you change a mode in Shiplico, the shop reads the modes again after a few seconds. If Shiplico does not answer, the checkout uses the copy.
+
+To keep only the second part of the module, set **Show the delivery modes of Shiplico** to **No**.
+
+## After the payment
 
 1. The invoice of an order gives it the state **Processing**. The module puts the order in its queue, so the checkout never waits for Shiplico.
 2. The cron sends the order in the next minute. If Shiplico does not answer, the module tries again five times in about eight hours.

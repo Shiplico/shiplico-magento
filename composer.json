@@ -1,8 +1,8 @@
 {
     "name": "shiplico/shiplico-magento",
-    "description": "Magento 2 module that sends the orders to Shiplico and writes the tracking numbers in them",
+    "description": "Magento 2 module that shows the carriers of Shiplico at the checkout, sends the orders and writes the tracking numbers in them",
     "type": "magento2-module",
-    "keywords": ["magento", "magento2", "shiplico", "shipping", "tracking"],
+    "keywords": ["magento", "magento2", "shiplico", "shipping", "checkout", "carriers", "tracking"],
     "license": "MIT",
     "require": {
         "php": ">=8.2",
@@ -12,7 +12,10 @@
         "magento/module-backend": ">=102.0.7",
         "magento/module-checkout": ">=100.4.7",
         "magento/module-config": ">=101.2.7",
+        "magento/module-directory": ">=100.4.7",
+        "magento/module-quote": ">=101.2.7",
         "magento/module-sales": ">=103.0.7",
+        "magento/module-shipping": ">=100.4.7",
         "magento/module-store": ">=101.1.7",
         "php-http/discovery": "^1.17",
         "psr/http-client": "^1.0",
