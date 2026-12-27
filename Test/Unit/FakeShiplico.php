@@ -16,6 +16,8 @@ class FakeShiplico implements ClientInterface
 {
     public const SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 
+    public const MODE = '01a2b37d-e983-759f-9665-cf30719afbec';
+
     /** @var list<array{method: string, path: string, body: mixed}> */
     public array $calls = [];
 
@@ -57,6 +59,20 @@ class FakeShiplico implements ClientInterface
                 'city' => 'Austin',
                 'latitude' => 30.27,
                 'longitude' => -97.74,
+            ]]],
+            $path === '/delivery-modes' => ['totalItems' => 1, 'member' => [[
+                'id' => self::MODE,
+                'name' => 'Tracked delivery',
+                'description' => '2 working days',
+                'carrier' => 'ups',
+                'carrierName' => 'UPS',
+                'service' => 'ups_standard',
+                'currency' => 'USD',
+                'freeFrom' => 9500,
+                'prices' => [
+                    ['country' => 'US', 'maxWeight' => 1000, 'amount' => 990],
+                    ['country' => 'US', 'maxWeight' => 5000, 'amount' => 1490],
+                ],
             ]]],
             $request->getMethod() === 'GET' => ['member' => [], 'totalItems' => 0],
             default => [
