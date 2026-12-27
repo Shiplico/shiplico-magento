@@ -14,10 +14,13 @@ use Magento\Framework\Controller\Result\Raw;
 use Magento\Framework\Controller\Result\RawFactory;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Store\Model\ScopeInterface;
+use Shiplico\Connector\Model\DeliveryModes;
 use Shiplico\Connector\Model\OrderShipper;
 use Shiplico\Connector\Model\Settings;
+use Shiplico\Exception\ExceptionInterface;
 use Shiplico\Exception\SignatureVerificationException;
 use Shiplico\Webhook;
+use Shiplico\WebhookEvent;
 
 /**
  * Receives the messages of Shiplico at /shiplico/webhook.
@@ -28,7 +31,8 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
         private readonly HttpRequest $request,
         private readonly RawFactory $results,
         private readonly Settings $settings,
-        private readonly OrderShipper $shipper
+        private readonly OrderShipper $shipper,
+        private readonly DeliveryModes $modes
     ) {
     }
 
@@ -36,14 +40,26 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
     {
         $result = $this->results->create();
 
+        [$scope, $scopeId] = $this->getScope();
         try {
             $event = Webhook::constructEvent(
                 (string) $this->request->getContent(),
                 $this->request->getHeaders()->toArray(),
-                $this->getSecret()
+                $this->settings->getWebhookSecret($scope, $scopeId)
             );
         } catch (SignatureVerificationException | NoSuchEntityException) {
             return $result->setHttpResponseCode(401);
+        }
+
+        if ($event->type === WebhookEvent::DELIVERY_MODES_UPDATED) {
+            try {
+                $this->modes->refresh($this->settings->getApiKey($scope, $scopeId));
+            } catch (ExceptionInterface) {
+                // Shiplico sends the message again later.
+                return $result->setHttpResponseCode(503);
+            }
+
+            return $result->setHttpResponseCode(204);
         }
 
         $parcel = $event->data;
@@ -73,17 +89,19 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
     }
 
     /**
-     * @throws NoSuchEntityException
+     * Each key has its own address, which names the website or the store view.
+     *
+     * @return array{string, int|null}
      */
-    private function getSecret(): string
+    private function getScope(): array
     {
         foreach ([ScopeInterface::SCOPE_STORES, ScopeInterface::SCOPE_WEBSITES] as $scope) {
             $scopeId = $this->request->getParam($scope);
             if ($scopeId !== null) {
-                return $this->settings->getWebhookSecret($scope, (int) $scopeId);
+                return [$scope, (int) $scopeId];
             }
         }
 
-        return $this->settings->getWebhookSecret(ScopeConfigInterface::SCOPE_TYPE_DEFAULT, null);
+        return [ScopeConfigInterface::SCOPE_TYPE_DEFAULT, null];
     }
 }

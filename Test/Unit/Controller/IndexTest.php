@@ -12,6 +12,7 @@ use Magento\Framework\Exception\NoSuchEntityException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shiplico\Connector\Controller\Webhook\Index;
+use Shiplico\Connector\Model\DeliveryModes;
 use Shiplico\Connector\Model\OrderShipper;
 use Shiplico\Connector\Model\Settings;
 use Shiplico\Connector\Test\Unit\FakeShiplico;
@@ -40,6 +41,11 @@ class IndexTest extends TestCase
         yield 'specimen' => ['label.created', ['simulated' => true]];
         yield 'return' => ['return.created', ['isReturn' => true]];
         yield 'test' => ['ping', []];
+    }
+
+    public function testReadsTheDeliveryModesAgain(): void
+    {
+        $this->receive(204, false, 'delivery_modes.updated');
     }
 
     public function testReadsTheSecretOfTheStore(): void
@@ -109,6 +115,9 @@ class IndexTest extends TestCase
         $shipper = $this->createMock(OrderShipper::class);
         $shipper->expects($isShipped ? self::once() : self::never())->method('ship');
 
-        (new Index($request, $results, $settings, $shipper))->execute();
+        $modes = $this->createMock(DeliveryModes::class);
+        $modes->expects($type === 'delivery_modes.updated' ? self::once() : self::never())->method('refresh');
+
+        (new Index($request, $results, $settings, $shipper, $modes))->execute();
     }
 }

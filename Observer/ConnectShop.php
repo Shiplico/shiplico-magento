@@ -27,7 +27,7 @@ use Shiplico\ShiplicoClient;
  */
 class ConnectShop implements ObserverInterface
 {
-    private const EVENTS = ['label.created'];
+    private const EVENTS = ['label.created', 'delivery_modes.updated'];
 
     public function __construct(
         private readonly Settings $settings,

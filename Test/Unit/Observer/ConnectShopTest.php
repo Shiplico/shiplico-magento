@@ -43,7 +43,10 @@ class ConnectShopTest extends TestCase
         self::assertSame([[
             'method' => 'POST',
             'path' => '/webhook-endpoints',
-            'body' => ['url' => 'https://shop.example.com/shiplico/webhook', 'events' => ['label.created']],
+            'body' => [
+                'url' => 'https://shop.example.com/shiplico/webhook',
+                'events' => ['label.created', 'delivery_modes.updated'],
+            ],
         ]], $this->shiplico->calls);
     }
 
