@@ -6,5 +6,13 @@
                 <notify_buyer>1</notify_buyer>
             </connection>
         </shiplico>
+        <carriers>
+            <shiplico>
+                <active>1</active>
+                <model>Shiplico\Connector\Model\Carrier\Shiplico</model>
+                <title>Shiplico</title>
+                <sallowspecific>0</sallowspecific>
+            </shiplico>
+        </carriers>
     </default>
 </config>

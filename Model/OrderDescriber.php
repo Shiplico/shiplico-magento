@@ -10,17 +10,23 @@ use Magento\Framework\DataObject;
 use Magento\Framework\Event\ManagerInterface;
 use Magento\Sales\Model\Order;
 use Magento\Store\Model\ScopeInterface;
+use Shiplico\Connector\Model\Carrier\Shiplico;
 use Shiplico\Connector\Model\ResourceModel\PickupChoice;
+use Shiplico\Exception\ExceptionInterface;
 
 /**
  * Describes an order of Magento in the format of the API of Shiplico.
  */
 class OrderDescriber
 {
+    public const GRAMS_PER_POUND = 453.59237;
+
     public function __construct(
         private readonly ScopeConfigInterface $config,
         private readonly ManagerInterface $events,
-        private readonly PickupChoice $choices
+        private readonly PickupChoice $choices,
+        private readonly Settings $settings,
+        private readonly DeliveryModes $modes
     ) {
     }
 
@@ -47,12 +53,12 @@ class OrderDescriber
 
         $data = new DataObject(array_filter([
             'reference' => (string) $order->getIncrementId(),
-            'deliveryMode' => mb_substr((string) $order->getShippingDescription(), 0, 120),
+            'deliveryMode' => mb_substr($this->nameDelivery($order), 0, 120),
             'weight' => $weight,
             'weightUnit' => $weight === null ? null : ($unit === 'kgs' ? 'kg' : 'lb'),
             'placedAt' => str_replace(' ', 'T', (string) $order->getCreatedAt()) . '+00:00',
             'recipient' => $this->describeRecipient($order),
-            'articles' => $this->describeArticles($order, $unit === 'kgs' ? 1000 : 453.59237),
+            'articles' => $this->describeArticles($order, $unit === 'kgs' ? 1000 : self::GRAMS_PER_POUND),
             'currency' => $order->getOrderCurrencyCode(),
             'shippingPrice' => $this->cents(
                 (float) $order->getShippingAmount() - (float) $order->getShippingDiscountAmount()
@@ -64,6 +70,26 @@ class OrderDescriber
         $this->events->dispatch('shiplico_order_described', ['order' => $order, 'data' => $data]);
 
         return $data->getData();
+    }
+
+    /**
+     * Shiplico knows its own modes by their name. For the other methods, the text of Magento is enough.
+     */
+    private function nameDelivery(Order $order): string
+    {
+        $description = (string) $order->getShippingDescription();
+        [$carrier, $method] = explode('_', (string) $order->getData('shipping_method'), 2) + ['', ''];
+        if ($carrier !== Shiplico::CODE) {
+            return $description;
+        }
+
+        try {
+            $modes = $this->modes->getAll($this->settings->getApiKey(scopeId: $order->getStoreId()));
+        } catch (ExceptionInterface) {
+            return $description;
+        }
+
+        return array_column($modes, 'name', 'id')[$method] ?? $description;
     }
 
     /**

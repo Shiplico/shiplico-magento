@@ -7,16 +7,24 @@ namespace Shiplico\Connector\Test\Unit\Model;
 use Magento\Catalog\Model\Product;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Event\ManagerInterface;
+use Magento\Framework\Locale\ResolverInterface;
 use Magento\Sales\Model\Order;
 use Magento\Sales\Model\Order\Address;
 use Magento\Sales\Model\Order\Item;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Shiplico\Connector\Model\ClientFactory;
+use Shiplico\Connector\Model\DeliveryModes;
 use Shiplico\Connector\Model\OrderDescriber;
 use Shiplico\Connector\Model\ResourceModel\PickupChoice;
+use Shiplico\Connector\Model\Settings;
+use Shiplico\Connector\Test\Unit\FakeCache;
+use Shiplico\Connector\Test\Unit\FakeShiplico;
 
 class OrderDescriberTest extends TestCase
 {
+    private string $shippingMethod = 'flatrate_flatrate';
+
     /** @var array{point: string, network: string, label: string}|null */
     private ?array $choice = null;
 
@@ -71,6 +79,15 @@ class OrderDescriberTest extends TestCase
     public function testIgnoresTheVirtualProducts(): void
     {
         self::assertSame('1.6', $this->describe([$this->item(0.8), $this->item(0, virtual: true)])['weight']);
+    }
+
+    public function testGivesTheNameOfTheDeliveryMode(): void
+    {
+        $this->shippingMethod = 'shiplico_' . FakeShiplico::MODE;
+        self::assertSame('Tracked delivery', $this->describe([$this->item(1)])['deliveryMode']);
+
+        $this->shippingMethod = 'shiplico_deleted';
+        self::assertSame('Flat Rate - Fixed', $this->describe([$this->item(1)])['deliveryMode']);
     }
 
     public function testAddsThePointOfTheBuyer(): void
@@ -133,6 +150,7 @@ class OrderDescriberTest extends TestCase
         $order = $this->createStub(Order::class);
         $order->method('getIncrementId')->willReturn('000000007');
         $order->method('getShippingDescription')->willReturn('Flat Rate - Fixed');
+        $order->method('getData')->willReturnCallback(fn (): string => $this->shippingMethod);
         $order->method('getCreatedAt')->willReturn('2026-12-25 10:00:00');
         $order->method('getCustomerEmail')->willReturn('alix@example.com');
         $order->method('getShippingAddress')->willReturn($address);
@@ -152,7 +170,18 @@ class OrderDescriberTest extends TestCase
         $choices = $this->createStub(PickupChoice::class);
         $choices->method('find')->willReturn($this->choice);
 
-        return new OrderDescriber($config, $events ?? $this->createStub(ManagerInterface::class), $choices);
+        $settings = $this->createStub(Settings::class);
+        $settings->method('getApiKey')->willReturn('test-key');
+        $locale = $this->createStub(ResolverInterface::class);
+        $locale->method('getLocale')->willReturn('en_US');
+
+        return new OrderDescriber(
+            $config,
+            $events ?? $this->createStub(ManagerInterface::class),
+            $choices,
+            $settings,
+            new DeliveryModes(new ClientFactory($locale, new FakeShiplico()), new FakeCache())
+        );
     }
 
     private function item(float $weight, bool $virtual = false, bool $dummy = false): Item
