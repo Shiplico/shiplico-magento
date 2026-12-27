@@ -63,9 +63,7 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
         }
 
         $parcel = $event->data;
-        // The number of a specimen does not exist at the carrier.
         if ($event->type === 'label.created'
-            && !$parcel['simulated']
             && !$parcel['isReturn']
             && $parcel['trackingNumber'] !== null
         ) {

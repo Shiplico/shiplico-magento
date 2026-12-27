@@ -38,7 +38,6 @@ class IndexTest extends TestCase
      */
     public static function otherMessages(): iterable
     {
-        yield 'specimen' => ['label.created', ['simulated' => true]];
         yield 'return' => ['return.created', ['isReturn' => true]];
         yield 'test' => ['ping', []];
     }
@@ -87,7 +86,6 @@ class IndexTest extends TestCase
             'carrierName' => 'UPS',
             'trackingNumber' => '1Z999AA10123456784',
             'isReturn' => false,
-            'simulated' => false,
         ]], JSON_THROW_ON_ERROR);
         $timestamp = time();
         $key = (string) base64_decode(substr($secret, 6), true);

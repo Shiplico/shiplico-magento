@@ -52,7 +52,7 @@ To keep only the second part of the module, set **Show the delivery modes of Shi
 3. If Shiplico needs a correction, such as a phone number, the module writes it in a comment of the order. You correct the address in the order, and the module sends the order again.
 4. You create the label in Shiplico. The module creates the shipment with the tracking number. Magento sends the shipment email to the buyer, unless you turned this email off in the configuration.
 
-A virtual product is not sent. If a product has no weight, the order goes without a weight: the module never invents a weight. The number of a specimen label never arrives in the shop. If an order leaves in several parcels, only the first number goes to Magento.
+A virtual product is not sent. If a product has no weight, the order goes without a weight: the module never invents a weight. If an order leaves in several parcels, only the first number goes to Magento.
 
 For a parcel that needs a customs declaration, the module also sends the products and their prices without the taxes. It reads the **Country of Manufacture** of the product. You type the customs code once for each product in Shiplico.
 
