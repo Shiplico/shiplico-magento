@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1](https://github.com/Shiplico/shiplico-magento/compare/v0.1.0...v0.1.1) (2026-12-30)
+
+### Bug Fixes
+
+* say that the api refuses the access when the status is 403 ([edb8e45](https://github.com/Shiplico/shiplico-magento/commit/edb8e45f7ab2125fab18e0bef5d51ff676a5d73a))
+
 ## [0.1.0](https://github.com/Shiplico/shiplico-magento/compare/v0.0.0...v0.1.0) (2026-12-28)
 
 ### Features
