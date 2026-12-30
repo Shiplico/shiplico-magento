@@ -113,7 +113,7 @@ class ConnectShop implements ObserverInterface
     {
         return match (true) {
             $exception instanceof AuthenticationException => __('The API key is missing, unknown or revoked.'),
-            $exception instanceof PermissionException => __('The plan of the shop does not include the API.'),
+            $exception instanceof PermissionException => __('The API refuses the access.'),
             default => $exception->getMessage(),
         };
     }
