@@ -10,7 +10,7 @@
 "The orders go to Shiplico, but the tracking numbers do not come back: the address of the shop must start with https://.","The orders go to Shiplico, but the tracking numbers do not come back: the address of the shop must start with https://."
 "The shop is connected to Shiplico.","The shop is connected to Shiplico."
 "The API key is missing, unknown or revoked.","The API key is missing, unknown or revoked."
-"The plan of the shop does not include the API.","The plan of the shop does not include the API."
+"The API refuses the access.","The API refuses the access."
 "Checkout","Checkout"
 "Show the delivery modes of Shiplico","Show the delivery modes of Shiplico"
 "Shiplico gives the carriers and their prices for each cart.","Shiplico gives the carriers and their prices for each cart."

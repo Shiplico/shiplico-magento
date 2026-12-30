@@ -10,7 +10,7 @@
 "The orders go to Shiplico, but the tracking numbers do not come back: the address of the shop must start with https://.","Les commandes partent vers Shiplico, mais les numéros de suivi ne reviennent pas : l’adresse de la boutique doit commencer par https://."
 "The shop is connected to Shiplico.","La boutique est connectée à Shiplico."
 "The API key is missing, unknown or revoked.","La clé API est absente, inconnue ou révoquée."
-"The plan of the shop does not include the API.","L’abonnement de la boutique ne comprend pas l’API."
+"The API refuses the access.","L’API refuse l’accès."
 "Checkout","Tunnel de commande"
 "Show the delivery modes of Shiplico","Afficher les modes de livraison de Shiplico"
 "Shiplico gives the carriers and their prices for each cart.","Shiplico donne les transporteurs et leurs prix pour chaque panier."
