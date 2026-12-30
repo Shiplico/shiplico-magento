@@ -13,7 +13,7 @@ This module connects Magento Open Source and Adobe Commerce to [Shiplico](https:
 - PHP 8.2 or later
 - The [cron](https://experienceleague.adobe.com/en/docs/commerce-operations/configuration-guide/cli/configure-cron-jobs) of Magento
 - A shop in `https://`, to receive the tracking numbers
-- A Shiplico plan that includes the API: Pro, Business or Scale
+- A Shiplico account. Every plan includes the API
 
 ## Installation
 
